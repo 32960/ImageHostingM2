@@ -1,14 +1,18 @@
 FROM python:3.12-alpine
 
-WORKDIR /app
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
 
-RUN mkdir logs backups images static
+WORKDIR /app
 
 COPY requirements.txt .
 
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir  -r requirements.txt
 
 COPY . .
+
+RUN mkdir -p logs backups images static tamplates
 
 EXPOSE 8000
 
