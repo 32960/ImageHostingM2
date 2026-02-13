@@ -1,7 +1,7 @@
 services:
-  db:
+  postgres:
     image: postgres:17
-    container_name: my_postgres
+    container_name: postgres
     env_file: .env
     ports:
       - "${POSTGRES_PORT}:${POSTGRES_PORT}"
@@ -13,13 +13,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
+      start_period: 5s
+    command: ["postgres", "-c", "log_statement=all"]
     networks:
       - backend
 
   app:
     build: ./app
-    container_name: my_app
+    container_name: app
     env_file: .env
     ports:
       - "8000:8000"
@@ -27,8 +28,9 @@ services:
       - ./images:/app/images
       - ./logs:/app/logs
       - ./backups:/app/backups
+      - ./app:/app
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
     networks:
       - backend
@@ -36,7 +38,7 @@ services:
 
   nginx:
     image: nginx:latest
-    container_name: my_nginx
+    container_name: nginx
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf
       - ./static:/usr/share/nginx/html/static
