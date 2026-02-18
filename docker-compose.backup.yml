@@ -1,0 +1,27 @@
+services:
+  pg_backups:
+    image: prodrigestivill/postgres-backup-local
+    container_name: pg_backups
+    restart: always
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+#      - BACKUP_NAME=daily-backup-%Y%m%d-%H%M%S.sql.gz
+      - POSTGRES_EXTRA_OPTS=-Z5 --schema=public --blobs
+      - SCHEDULE=@daily
+      - BACKUP_ON_START=TRUE
+      - BACKUP_KEEP_DAYS=7
+#      - DEBUG=TRUE
+#      - HEALTHCHECK_PORT=8080
+      - TZ=Europe/Samara
+      - TELEGRAM_BOT_TOKEN=${TG_TOKEN}
+      - TELEGRAM_CHAT_ID=${TG_CHAT_ID}
+      - TELEGRAM_SUCCESS_MESSAGE="✅ Бэкап создан!"
+      - TELEGRAM_ERROR_MESSAGE="❌ Ошибка бэкапа!"
+    networks:
+      - backend

@@ -321,7 +321,7 @@ def save_metadata(filename, original_name, size, file_type):
 ```python
 def test_connection():
     try:
-        conn = psycopg2.connect(
+        conn = psycopg.connect(
             dbname="images_db",
             user="postgres",
             password="password",

@@ -1,5 +1,6 @@
 import logging
 import psycopg
+
 from config import DB_CONFIG
 from psycopg import Connection
 
@@ -21,10 +22,10 @@ def execute_query(query, log_success, log_fail, params=None):
                 conn.commit()
                 logger.info(log_success)
     except Exception as e:
-        logger.error(log_fail, e)
+        logger.error(f"{log_fail}: {e}")
         raise
 
-def fetch_query(query, log_fail, params=None):
+def fetch_query(query, params=None):
     try:
         with get_db_connection() as conn:
             with conn.cursor() as cur:
@@ -33,11 +34,11 @@ def fetch_query(query, log_fail, params=None):
                 logger.info(f"Query {query} executed successfully. Parameters: {params}. Results: {result}")
                 return result
     except Exception as e:
-        logger.error(log_fail, e)
+        logger.error(f"Failed to execute query: {query}: {e}")
         raise
 
 def init_tables():
-    query = """CREATE TABLE IF NOT EXISTS image (
+    query = """CREATE TABLE IF NOT EXISTS images (
                     id SERIAL PRIMARY KEY,
                     filename TEXT NOT NULL,
                     original_name TEXT NOT NULL,
@@ -47,7 +48,7 @@ def init_tables():
                     );"""
 
     log_success = "Tables initialized successfully or already exists"
-    log_fail = f"Failed to initialize tables: "
+    log_fail = "Failed to initialize tables"
 
     execute_query(query, log_success, log_fail)
 
@@ -57,35 +58,36 @@ def save_metadata(filename, original_name, size, file_type):
     VALUES (%s, %s, %s, %s)
     """
 
-    log_success = "Metadata save successfully"
-    log_fail = f"Failed to save metadata: "
+    log_success = "Metadata saved successfully"
+    log_fail = "Failed to save metadata"
 
     execute_query(query, log_success, log_fail, params=(filename, original_name, size, file_type))
 
-def delete_metadata(image_id):
-    query =  """
-        DELETE FROM images WHERE id = %s
+def delete_metadata(filename):
+    query = """
+        DELETE FROM images WHERE filename = %s
     """
 
     log_success = "Metadata deleted successfully"
-    log_fail = f"Failed to delete metadata: "
-    execute_query(query, log_success, log_fail, params=(image_id))
+    log_fail = "Failed to delete metadata"
+    execute_query(query, log_success, log_fail, params=(filename,))
 
-def get_images_metadata() -> list:
-    query =  """
-        SELECT * FROM images
+def get_images_metadata(page=1, page_size=10) -> list:
+    offset = (page - 1) * page_size
+    query = """
+        SELECT * FROM images 
+        ORDER BY upload_time DESC 
+        LIMIT %s OFFSET %s;
     """
 
-    log_fail = f"Failed to select all metadata: "
-    return fetch_query(query)
+    return fetch_query(query, (page_size, offset))
 
-def get_image_metadata(image_id) -> list:
-    query =  """
-        SELECT * FROM images WHERE id = %s
+def get_image_metadata(filename) -> list:
+    query = """
+        SELECT * FROM images WHERE filename = %s
     """
 
-    log_fail = f"Image not found"
-    result = fetch_query(query, log_fail, (image_id,))
+    result = fetch_query(query, (filename,))
     if not result:
-        raise Exception(log_fail)
+        raise Exception("Image not found")
     return result[0]

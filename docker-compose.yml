@@ -9,7 +9,7 @@ services:
       - db_data:/var/lib/postgresql/data
       - ./backups:/backups
     healthcheck:
-      test: ["CMD-SHELL","pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -19,7 +19,7 @@ services:
       - backend
 
   app:
-    build: ./app
+    build: ./app/
     container_name: app
     env_file: .env
     ports:
@@ -28,7 +28,6 @@ services:
       - ./images:/app/images
       - ./logs:/app/logs
       - ./backups:/app/backups
-      - ./app:/app
     depends_on:
       postgres:
         condition: service_healthy
@@ -57,3 +56,6 @@ volumes:
 networks:
   frontend:
   backend:
+
+include:
+  - docker-compose.backup.yml
