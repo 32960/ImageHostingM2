@@ -3,7 +3,8 @@ const randomIndex = Math.floor(Math.random() * allImgBlocks.length);
 const randomBlock = allImgBlocks[randomIndex];
 randomBlock.classList.add('is-visible');
 
-document.body.style.setProperty('background-color', '#151515');
+//document.body.style.setProperty('background-color', '#151515');
+document.body.style.setProperty('background-image', 'url("/static/image-uploader/img/smooth_green.jpg")');
 
 document.addEventListener('DOMContentLoaded', function () {
     const showcaseButton = document.querySelector('.header__button-btn');
@@ -13,6 +14,3 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 });
-
-
-
