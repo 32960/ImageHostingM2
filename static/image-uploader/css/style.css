@@ -5,6 +5,7 @@ body {
 }
 
 /* Header */
+/*
 .header {
     display: flex;
     flex-direction: column;
@@ -16,15 +17,16 @@ body {
     text-align: center;
     font-size: 16px;
     width: 700px;
-
 }
 
 .header__text {
     padding-top: 4px;
     font-size: 14px;
 }
+*/
 
 /* button */
+/*
 .header__button {
     display: flex;
     justify-content: center;
@@ -43,8 +45,10 @@ body {
     border: none;
     border-radius: 7px;
 }
+*
 
 /* hero__img */
+/*
 .hero {
     display: flex;
     justify-content: center;
@@ -64,8 +68,9 @@ body {
     height: 559px;
     object-fit: cover;
 }
+*/
 
-/* upload */
+/* Upload */
 .upload__intro {
     display: flex;
     flex-direction: column;
@@ -78,7 +83,6 @@ body {
 .upload__title {
     font-size: 16px;
     width: 700px;
-
 }
 
 .upload__description {
@@ -86,14 +90,13 @@ body {
     width: 400px;
 }
 
-/* upload-tabs */
+/* Upload-tabs */
 .upload__tabs {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 15px;
     padding-top: 50px;
-
 }
 
 .upload__tab {
@@ -111,7 +114,7 @@ body {
     color: rgb(105, 141, 250);
 }
 
-/* upload-form */
+/* Upload-form */
 .upload__form {
     display: flex;
     flex-direction: column;
@@ -208,7 +211,6 @@ body {
     font-size: 14px;
     background-color: transparent;
     color: black;
-
 }
 
 .upload__copy {
@@ -222,20 +224,99 @@ body {
     cursor: pointer;
 }
 
+/* File-list-form */
+#file-list-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Page-size-control */
+.page-size-control {
+    display: flex;
+/*    border: 1px solid rgb(105, 141, 250);
+    border-radius: 20px;*/
+    width: 280px;
+    position: absolute;
+    top: 50px;
+    right: 50px;
+}
+
+.page_select,
+#page-size {
+    display:flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 16px;
+}
+
+.page_select {
+    color: #333;
+    width: 230px;
+}
+
+#page-size {
+    appearance: none;
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    text-align: center;
+    width: 35px;
+    height: 35px;
+/*    padding: 5px 5px;*/
+    border: 1px solid rgb(105, 141, 250);
+    border-radius: 20px;
+    background-color: white;
+/*    color: #333;*/
+    cursor: pointer;
+}
+
+/* Стили при фокусе */
+#page-size:hover,
+#page-size:focus {
+    outline: none;
+    border-color: rgb(0, 96, 255);
+    box-shadow: 0 0 5px rgba(0,123,255,0.5);
+}
+
+/* Стилизация опций внутри */
+#page-size option {
+    appearance: none;
+/*    display: flex;
+    align-items: center;
+    justify-content: space-between;*/
+    border: 1px solid rgb(105, 141, 250);
+    border-radius: 20px;
+    padding: 10px;
+    background-color: #f0f0f0;
+    color: #333;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    padding: 10px; /* Эффект ограничен */
+}
+
+/* Стилизация выбранного элемента в выпадающем списке */
+#page-size option:checked {
+    background-color: #007bff;
+    color: white;
+}
 
 /* Container for the entire table */
 .file-list-container {
-    max-width: 800px;
+    display: inline-block
+    max-width: 1800px;
+    width: 1200px;
     margin: 0 auto;
     padding: 20px;
     border-radius: 8px;
-    margin-bottom: 292px;
+/*    margin-bottom: 292px;*/
 }
 
 /* Common style for a row (both header and list item) */
 .file-list-header,
 .file-list-item {
-    display: flex;
+    display: grid;
+    grid-template-columns: 100px 10fr 1fr 50px;
     justify-content: space-between;
     align-items: center;
     padding: 10px 0;
@@ -246,7 +327,11 @@ body {
 .file-list-item:last-child {
     border-bottom: none;
 }
-
+/* Pagination controls */
+.pagination-controls {
+    font-size: 16px;
+    color: #333;
+}
 /* List header */
 .file-list-header {
     color: #8a96b1;
@@ -260,26 +345,32 @@ body {
     align-items: center;
 }
 
-.file-col-name {
-    flex-basis: 35%;
-}
 
-.file-col-url {
-    flex-basis: 50%;
-    color: #555;
-    font-size: 14px;
-}
-
+.file-col-icon,
+.file-col-url,
 .file-col-delete {
-    flex-basis: 10%;
     justify-content: center;
 }
 
+.file-col-name {
+padding-left: 20px;
+padding-right: 10px;
+}
+
+/*
+.file-col-url {
+}
+
+.file-col-delete {
+}
+*/
+
 /* File icon */
 .file-icon {
-    color: #0060ff;
     margin-right: 15px;
-    font-size: 20px;
+    max-height: 120px;
+/*    color: #0060ff;
+    font-size: 20px;*/
 }
 
 .delete-img {
@@ -291,7 +382,7 @@ body {
 .file-name {
     color: #333;
     font-weight: 500;
-    max-width: 200px;
+    max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -318,12 +409,6 @@ body {
     /* REMOVE BACKGROUND ON HOVER */
     opacity: 0.7;
     /* Make the icon semi-transparent for user feedback */
-}
-
-#file-list-wrapper {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
 }
 
 .file-list-container {
