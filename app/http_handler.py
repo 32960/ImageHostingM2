@@ -21,26 +21,16 @@ class MyRequestHandler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed_path = urlparse(self.path)
-        logging.info(f'GET {parsed_path}')
+        logger.info(f'GET request, path = {parsed_path}')
         query_params = dict(parse_qsl(parsed_path.query))
 
         page = int(query_params.get('page', 1))
-        page_size = int(query_params.get('page_size', 10))
+        page_size = int(query_params.get('page_size', 5))
+        logger.info(f'page, page_size: {page}, {page_size}')
         if parsed_path.path == '/get_images/':
             images = get_images_metadata(page, page_size)
-            images = [
-                {
-                    'id': i[0],
-                    'filename': i[1],
-                    'original_filename': i[2],
-                    'size': i[3],
-                    'date': i[4].strftime('%Y-%m-%d_%H:%M:%S'),
-                    'type': i[5],
-                }
-                for i in images
-            ]
             self.send_json(images)
-        elif parsed_path.path.startswith('images/'):
+        elif parsed_path.path.startswith('/images/'):
             filename = parsed_path.path.split('/')[2]
             try:
                 data = get_image_metadata(filename)
@@ -59,29 +49,23 @@ class MyRequestHandler(http.server.BaseHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             if content_length == 0:
                 return self.send_json({'error': 'No file uploaded'}, 400)
-
-            # content_type, boundary = self.headers.get('Content-Type').split('; ')
-            # logger.info(f'Content type: {content_type},\n Boundary: {boundary}')
             filename = self.headers.get('X-Filename', '')
             if not filename:
                 return self.send_json({'error': 'Set the filename in X-Filename header'}, 400)
             *filename, ext = filename.split('.')
             filename = '.'.join(filename)
-
             post_data = self.rfile.read(content_length)
-
             try:
                 validate_image(post_data, ext)
             except Exception as e:
                 return self.send_json({'error': str(e)}, 400)
-
             unique_name = f'{generate_unique_name(filename)}.{ext}'
             save_metadata(unique_name, f'{filename}.{ext}', content_length // 1024, ext)
             save_file(unique_name, post_data)
 
             return self.send_json({'result': 'success',
                                    'url': f'http://localhost/images/{unique_name}'},
-                                  200)
+                                  201)
         else:
             return self.send_json({'error': 'Not Found'}, 404)
 
@@ -90,23 +74,20 @@ class MyRequestHandler(http.server.BaseHTTPRequestHandler):
         parsed_path = urlparse(self.path)
         logger.info(f'DELETE request, path = {parsed_path.path}')
 
-        if self.path.startswith('/delete_images/'):
-            # image_id = parsed_path.path.split('/')[2]
+        if self.path.startswith('/delete_image/'):
             filename = parsed_path.path.split('/')[2]
-            # if not image_id.isdigit():
-            #     self.send_json({'error': 'Invalid image ID'}, 404)
+            print(f'FILENAME: {filename}')
             try:
                 delete_metadata(filename)
                 delete_file(filename)
                 self.send_json({}, 204)
-                # self.send_json({'message': 'Image deleted successfully'}, 204)
             except Exception as e:
                 self.send_json({'error': str(e)}, 404)
         else:
             self.send_json({'error': 'Not found'}, 404)
 
 
-    def send_json(self, data: dict | list, status_code: int =200):
+    def send_json(self, data: dict | list, status_code: int = 200):
         logger.info(f'Sending JSON response: {data}')
         self.send_response(status_code)
         self.send_header('Content-type', 'application/json')
