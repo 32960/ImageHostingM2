@@ -16,4 +16,5 @@ FILE_EXTENSIONS = ["jpg", "jpeg", "png", "gif"]
 MAX_FILE_SIZE = 5 * 1024 * 1024 # 5MB
 HOST, PORT = ('0.0.0.0', 8000)
 IMAGE_DIR = 'images'
-BACKUP_DIR = os.getenv('BACKUPDIR', 'backups')
+BACKUP_DIR = os.getenv('BACKUP_DIR', 'backups')
+DEBUG = True
