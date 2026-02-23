@@ -24,14 +24,18 @@ document.addEventListener('DOMContentLoaded', () => {
     function getPageParams() {
         const params = new URLSearchParams(window.location.search);
         let page = params.get('page') ? params.get('page') : 1;
+//        console.log('GETPARAMSpage', page)
         let page_size = params.get('page_size') ? params.get('page_size') : 5;
+//        console.log('GETPARAMSpage_size', page_size)
 //        history.pushState({}, '', `?page=${page}&page_size=${page_size}`);
         return [page, page_size]
     }
 
     function goToPage(page, page_size) {
+//        console.log('HISTORYpage', page)
+//        console.log('HISTORYpage_size', page_size)
         history.pushState({}, '', `?page=${page}&page_size=${page_size}`);
-//        displayFiles(page, page_size);
+        displayFiles(page, page_size);
     }
 
     async function fetchData(page, page_size) {
@@ -40,49 +44,62 @@ document.addEventListener('DOMContentLoaded', () => {
             throw new Error(`Ошибка: ${result.status}`);
         }
         const data = await result.json();
-//        const data = await result.json();
-//        console.log('2---DATA IN DISPLAYFILES', data);
-//        const images = data.items;
-//        const total_items = data.total_items
-//        const page = data.page
-//        const page_size = data.page_size
-//        const total_pages = data.total_pages
-//        console.log('1---DATA', data);
+
         return data;
-//        const images = data.items;
         }
 
-    function setPageInfo(data) {
-        const total_items = data.total_items
-        const page = data.page
-        const page_size = data.page_size
-        const total_pages = data.total_pages
-        if (total_items > 0) {
-            pageInfo.textContent = `Страница ${page} из ${total_pages}`;
-            totalPageInfo.textContent = ` на странице ${page_size} изображений, из ${total_items} всего.`
-        } else {
-            let [page, page_size] = getPageParams();
-            pageInfo.textContent = `Страница ${page} из ...`;
-            totalPageInfo.textContent = `на странице ${page_size} изображений, из ...`
-        }
-        if (page >= total_pages) {
-            nextButton.disabled;
-        } else if (page <= 1) {
-            prevButton.disabled;
-        }
+
+    function setPageInfo(page, page_size) {
+//        console.log('page', page)
+//        console.log('page_size', page_size)
+        fetchData(page, page_size).then(data => {
+            nextButton.disabled = false;
+            prevButton.disabled = false;
+            let total_items = data.total_items
+//            console.log('total_items', total_items)
+            let page = data.page
+//            console.log('page', page)
+            let page_size = data.page_size
+//            console.log('page_size', page_size)
+            let total_pages = data.total_pages
+//            console.log('total_pages', total_pages)
+            if (page > total_pages) {
+                let page = Number(page) - 1;
+//                console.log('page > total_pages', page)
+                setPageInfo(page, page_size)
+                nextButton.disabled = true;
+            } else if (page == total_pages) {
+//                console.log('page = total_pages', page)
+                nextButton.disabled = true;
+            } else if (page == 1) {
+//                console.log('page = 1', page)
+                prevButton.disabled = true;
+            }
+//            } else if (page < 1) {
+//                let page = Number(page) + 1;
+////                console.log('page < 1', page)
+//                setPageInfo(page, page_size)
+//                prevButton.disabled = true;
+//            }
+            if (total_items > 0) {
+                pageInfo.textContent = `Страница ${page} из ${total_pages}`;
+                totalPageInfo.textContent = ` на странице ${page_size} изображений, из ${total_items} всего.`
+            } else {
+                let [page, page_size] = getPageParams();
+                pageInfo.textContent = `Страница ${page} из ...`;
+                totalPageInfo.textContent = `на странице ${page_size} изображений, из ...`
+            }
+            console.log('5page', page)
+            console.log('5page_size', page_size)
+            goToPage(page, page_size)
+//            getPageParams()
+            displayFiles(page, page_size)
+        })
     }
 
     async function displayFiles(page, page_size){
-//        const result = await fetch(`/get_images/?page=${page}&page_size=${page_size}`)
-//        if (!result.ok) {
-//            throw new Error(`Ошибка: ${result.status}`);
-//        }
         const data = await fetchData(page, page_size);
-//        const data = await result.json();
-//        console.log('2---DATA IN DISPLAYFILES', data);
         const images = data.items;
-//        console.log('3---IMAGES IN DISPLAYFILES', images);
-
         if (images.length !== 0) {
             // Поскольку изображения есть, значит "No images uploaded yet" не показываем
             prompt.style.display = 'none';
@@ -120,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             filesContainer.appendChild(list);
             fileListWrapper.appendChild(filesContainer);
-            setPageInfo(data);
+//            setPageInfo(page, page_size);
         }
 
         else{
@@ -175,21 +192,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateTabStyles = (isImagesPage) => {
         let [page, page_size] = getPageParams();
         selectPageSize.value = page_size;
+        goToPage(page, page_size);
         if (isImagesPage) {
             uploadTab.classList.remove('upload__tab--active');
             imagesTab.classList.add('upload__tab--active');
             uploadForm.style.display = 'none';
             filesWrapper.style.display = 'flex';
-            goToPage(page, page_size);
-            getPageParams()
-            displayFiles(page, page_size);
+            setPageInfo(page, page_size)
+//            displayFiles(page, page_size);
         } else {
             imagesTab.classList.remove('upload__tab--active');
             uploadTab.classList.add('upload__tab--active');
             uploadForm.style.display = 'flex';
             filesWrapper.style.display = 'none';
-            goToPage(page, page_size);
-//            getPageParams()
+            setPageInfo(page, page_size)
 //            displayFiles(page, page_size);
         }
     };
@@ -210,20 +226,16 @@ document.addEventListener('DOMContentLoaded', () => {
     nextButton.addEventListener('click', () => {
         let [page, page_size] = getPageParams();
         const nextPage = Number(page) + 1;
-        fetchData(nextPage, page_size).then(data => {
-            console.log('DATA IN BTN LISTENER: ', data);
-            setPageInfo(data);
-        });
-
-
-
-//        goToPage(nextPage, page_size);
+        setPageInfo(nextPage, page_size);
     });
 
     prevButton.addEventListener('click', () => {
         let [page, page_size] = getPageParams();
-        const prevPage = Number(page) - 1;
-        goToPage(prevPage, page_size);
+        let prevPage = Number(page) - 1;
+        if (prevPage <= 0) {
+            prevPage = Number(page) + 1
+        }
+        setPageInfo(prevPage, page_size);
     });
 
     if (copyButton && currentUploadInput) {
