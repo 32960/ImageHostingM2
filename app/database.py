@@ -1,8 +1,8 @@
 import logging
 import psycopg
 
-from config import DB_CONFIG
 from psycopg import Connection
+from config import DB_CONFIG
 
 logger = logging.getLogger(__name__)
 
@@ -72,15 +72,49 @@ def delete_metadata(filename):
     log_fail = "Failed to delete metadata"
     execute_query(query, log_success, log_fail, params=(filename,))
 
-def get_images_metadata(page=1, page_size=10) -> list:
+def get_images_metadata(page=1, page_size=5) -> dict:
     offset = (page - 1) * page_size
+
     query = """
         SELECT * FROM images 
         ORDER BY upload_time DESC 
         LIMIT %s OFFSET %s;
     """
 
-    return fetch_query(query, (page_size, offset))
+    query_count = """
+        SELECT COUNT(*) FROM images
+    """
+
+    try:
+        raw_items = (fetch_query(query, (page_size, offset)))
+
+        items = []
+        for item in raw_items:
+            items.append({
+                'id': item[0],
+                'filename': item[1],
+                'original_filename': item[2],
+                'size': item[3],
+                'date': item[4].strftime('%Y-%m-%d_%H:%M:%S'),
+                'type': item[5],
+            })
+
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query_count)
+                total_items = cur.fetchone()[0]
+        total_pages = (total_items + page_size - 1) // page_size
+
+        return {
+            'items': items,
+            'total_items': total_items,
+            'page': page,
+            'page_size': page_size,
+            'total_pages': total_pages,
+        }
+    except Exception as e:
+        logger.error(f"Failed to fetch paginated images: {e}")
+        raise
 
 def get_image_metadata(filename) -> list:
     query = """
