@@ -24,18 +24,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function getPageParams() {
         const params = new URLSearchParams(window.location.search);
         let page = params.get('page') ? params.get('page') : 1;
-//        console.log('GETPARAMSpage', page)
         let page_size = params.get('page_size') ? params.get('page_size') : 5;
-//        console.log('GETPARAMSpage_size', page_size)
-//        history.pushState({}, '', `?page=${page}&page_size=${page_size}`);
         return [page, page_size]
     }
 
     function goToPage(page, page_size) {
-//        console.log('HISTORYpage', page)
-//        console.log('HISTORYpage_size', page_size)
         history.pushState({}, '', `?page=${page}&page_size=${page_size}`);
-        displayFiles(page, page_size);
     }
 
     async function fetchData(page, page_size) {
@@ -50,37 +44,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function setPageInfo(page, page_size) {
-//        console.log('page', page)
-//        console.log('page_size', page_size)
         fetchData(page, page_size).then(data => {
             nextButton.disabled = false;
             prevButton.disabled = false;
             let total_items = data.total_items
-//            console.log('total_items', total_items)
             let page = data.page
-//            console.log('page', page)
             let page_size = data.page_size
-//            console.log('page_size', page_size)
             let total_pages = data.total_pages
-//            console.log('total_pages', total_pages)
             if (page > total_pages) {
                 let page = Number(page) - 1;
-//                console.log('page > total_pages', page)
                 setPageInfo(page, page_size)
                 nextButton.disabled = true;
             } else if (page == total_pages) {
-//                console.log('page = total_pages', page)
                 nextButton.disabled = true;
             } else if (page == 1) {
-//                console.log('page = 1', page)
                 prevButton.disabled = true;
             }
-//            } else if (page < 1) {
-//                let page = Number(page) + 1;
-////                console.log('page < 1', page)
-//                setPageInfo(page, page_size)
-//                prevButton.disabled = true;
-//            }
             if (total_items > 0) {
                 pageInfo.textContent = `Страница ${page} из ${total_pages}`;
                 totalPageInfo.textContent = ` на странице ${page_size} изображений, из ${total_items} всего.`
@@ -89,10 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 pageInfo.textContent = `Страница ${page} из ...`;
                 totalPageInfo.textContent = `на странице ${page_size} изображений, из ...`
             }
-            console.log('5page', page)
-            console.log('5page_size', page_size)
             goToPage(page, page_size)
-//            getPageParams()
             displayFiles(page, page_size)
         })
     }
@@ -101,23 +77,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await fetchData(page, page_size);
         const images = data.items;
         if (images.length !== 0) {
-            // Поскольку изображения есть, значит "No images uploaded yet" не показываем
             prompt.style.display = 'none';
-            // делаем div с табличкой изображений грид контейнером
             filesContainer.style.display = 'grid';
-//            filesContainer.style.gridTemplateColumns = 'auto-fit';
-            // получаем список изображений
             const list = document.getElementById('file-list');
-            // очищаем содержимое div с id = "file-list" то есть список изображений
             list.innerHTML = '';
-            //Проходим циклом по массиву images
             images.forEach((fileData, index) => {
-                // создаем элемент div
                 const fileItem = document.createElement('div');
-                // присваиваем элементу имя класса
                 fileItem.className = 'file-list-item';
-                //присваиваем элементу содержимое:
-                // TODO: Исправить чтобы отображалось нормальное название файла и оно было ссылкой
                 fileItem.innerHTML = `
                     <div class="file-col file-col-icon">
                         <span class="file-icon"><img src='/images/${fileData.filename}' alt="file icon"></span>
@@ -137,7 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             filesContainer.appendChild(list);
             fileListWrapper.appendChild(filesContainer);
-//            setPageInfo(page, page_size);
         }
 
         else{
@@ -179,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
               body: file,
             });
             const data = await response.json();
-            console.log(data);
+//            console.log(data);
             if (currentUploadInput) {
                  currentUploadInput.value = data.url;
             }
@@ -199,14 +164,12 @@ document.addEventListener('DOMContentLoaded', () => {
             uploadForm.style.display = 'none';
             filesWrapper.style.display = 'flex';
             setPageInfo(page, page_size)
-//            displayFiles(page, page_size);
         } else {
             imagesTab.classList.remove('upload__tab--active');
             uploadTab.classList.add('upload__tab--active');
             uploadForm.style.display = 'flex';
             filesWrapper.style.display = 'none';
             setPageInfo(page, page_size)
-//            displayFiles(page, page_size);
         }
     };
 
@@ -220,9 +183,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let [page, page_size] = getPageParams()
         newPageSize = this.value
         goToPage(page, newPageSize)
+        setPageInfo(page, newPageSize)
     });
 
-    // При клике на кнопку "Следующая страница":
     nextButton.addEventListener('click', () => {
         let [page, page_size] = getPageParams();
         const nextPage = Number(page) + 1;
