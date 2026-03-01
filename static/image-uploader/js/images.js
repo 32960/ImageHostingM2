@@ -3,7 +3,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileListWrapper = document.getElementById('file-list-wrapper');
     const uploadRedirectButton = document.getElementById('upload-tab-btn');
     const fileUpload = document.getElementById('file-upload');
-//    const imagesButton = document.getElementById('images-tab-btn');
     const dropzone = document.querySelector('.upload__dropzone');
     const currentUploadInput = document.querySelector('.upload__input');
     const copyButton = document.querySelector('.upload__copy');
@@ -36,8 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     async function fetchData(page, page_size) {
-        console.log('JJJJJJJ page', page);
-        console.log('KKKKKKK page_size', page_size);
         const result = await fetch(`/get_images/?page=${page}&page_size=${page_size}`)
         if (!result.ok) {
             throw new Error(`Ошибка: ${result.status}`);
@@ -49,35 +46,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     async function validateData(page, page_size) {
-        console.log('HHHHHHH page', page);
-        console.log('IIIIIII page_size', page_size);
         nextButton.disabled = false;
         prevButton.disabled = false;
         const allowedPageSize = [5, 10, 20]
-//        if (!page_size in [5, 10, 20]) {
         if (!allowedPageSize.includes(Number(page_size))) {
             page_size = 5;
-            console.log('IfIfIfIfIfIfIf page_size', page_size);
         };
         if (page <= 1) {
             prevButton.disabled = true;
             page = 1;
         };
         let data = await fetchData(page, page_size)
-        console.log('LLLLLL page', page);
-        console.log('MMMMMM page_size', page_size);
         let new_page = data.page;
-        console.log('new_page', new_page);
         let new_page_size = data.page_size;
-        console.log('new_page_size', new_page_size);
         let total_pages = data.total_pages;
-        console.log('total_pages', total_pages);
         if (total_pages != 0) {
             if (new_page >= total_pages) {
                 nextButton.disabled = true;
                 data = await fetchData(total_pages, new_page_size);
-                console.log('NNNNNNN page', page);
-                console.log('OOOOOOO page_size', page_size);
                 new_page = data.page;
                 new_page_size = data.page_size;
             }
@@ -90,8 +76,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     async function setPageInfo(page, page_size) {
-        console.log('EEEEEEE page', page);
-        console.log('FFFFFFF page_size', page_size);
         let [data, new_page, new_page_size] = await validateData(page, page_size);
         let total_items = data.total_items;
         let total_pages = data.total_pages;
@@ -106,8 +90,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function displayFiles(page, page_size){
-        console.log('CCCCCCC page', page);
-        console.log('DDDDDDD page_size', page_size);
         let [data, new_page, new_page_size] = await setPageInfo(page, page_size);
         const images = data.items;
         if (images.length !== 0) {
@@ -157,7 +139,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert("Failed to delete file");
                 return;
             }
-//            const params = new URLSearchParams(window.location.search);
             let [page, page_size] = getPageParams()
             displayFiles(page, page_size);
             }
@@ -180,7 +161,6 @@ document.addEventListener('DOMContentLoaded', () => {
               body: file,
             });
             const data = await response.json();
-//            console.log(data);
             if (currentUploadInput) {
                  currentUploadInput.value = data.url;
             }
@@ -192,8 +172,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const updateTabStyles = (isImagesPage) => {
         let [page, page_size] = getPageParams();
-        console.log('AAAAAAA page', page);
-        console.log('BBBBBBB page_size', page_size);
         selectPageSize.value = page_size;
         if (isImagesPage) {
             uploadTab.classList.remove('upload__tab--active');
@@ -218,13 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     selectPageSize.addEventListener('change', function() {
         let [page, page_size] = getPageParams();
-        console.log('page', page);
-        console.log(typeof(page));
-        console.log('page_size', page_size);
-        console.log(typeof(page_size));
-//        goToPage(page, page_size);
         newPageSize = this.value;
-        console.log('newPageSize', newPageSize);
         displayFiles(page, newPageSize);
     });
 
