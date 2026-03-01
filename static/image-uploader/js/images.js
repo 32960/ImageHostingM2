@@ -18,8 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const nextButton = document.getElementById('next-btn');
     const currentPage = document.getElementById('prev-btn');
     const selectPageSize = document.querySelector('#page-size');
+    const paginationControls = document.querySelector('.pagination-controls');
     const pageInfo = document.getElementById('page-info');
-    const totalPageInfo = document.getElementById('total_pages');
+    const totalPageInfo = document.getElementById('total-pages');
 
     function getPageParams() {
         const params = new URLSearchParams(window.location.search);
@@ -28,11 +29,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return [page, page_size]
     }
 
+
     function goToPage(page, page_size) {
         history.pushState({}, '', `?page=${page}&page_size=${page_size}`);
     }
 
+
     async function fetchData(page, page_size) {
+        console.log('JJJJJJJ page', page);
+        console.log('KKKKKKK page_size', page_size);
         const result = await fetch(`/get_images/?page=${page}&page_size=${page_size}`)
         if (!result.ok) {
             throw new Error(`Ошибка: ${result.status}`);
@@ -43,38 +48,67 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
 
-    function setPageInfo(page, page_size) {
-        fetchData(page, page_size).then(data => {
-            nextButton.disabled = false;
-            prevButton.disabled = false;
-            let total_items = data.total_items
-            let page = data.page
-            let page_size = data.page_size
-            let total_pages = data.total_pages
-            if (page > total_pages) {
-                let page = Number(page) - 1;
-                setPageInfo(page, page_size)
+    async function validateData(page, page_size) {
+        console.log('HHHHHHH page', page);
+        console.log('IIIIIII page_size', page_size);
+        nextButton.disabled = false;
+        prevButton.disabled = false;
+        const allowedPageSize = [5, 10, 20]
+//        if (!page_size in [5, 10, 20]) {
+        if (!allowedPageSize.includes(Number(page_size))) {
+            page_size = 5;
+            console.log('IfIfIfIfIfIfIf page_size', page_size);
+        };
+        if (page <= 1) {
+            prevButton.disabled = true;
+            page = 1;
+        };
+        let data = await fetchData(page, page_size)
+        console.log('LLLLLL page', page);
+        console.log('MMMMMM page_size', page_size);
+        let new_page = data.page;
+        console.log('new_page', new_page);
+        let new_page_size = data.page_size;
+        console.log('new_page_size', new_page_size);
+        let total_pages = data.total_pages;
+        console.log('total_pages', total_pages);
+        if (total_pages != 0) {
+            if (new_page >= total_pages) {
                 nextButton.disabled = true;
-            } else if (page == total_pages) {
-                nextButton.disabled = true;
-            } else if (page == 1) {
-                prevButton.disabled = true;
+                data = await fetchData(total_pages, new_page_size);
+                console.log('NNNNNNN page', page);
+                console.log('OOOOOOO page_size', page_size);
+                new_page = data.page;
+                new_page_size = data.page_size;
             }
-            if (total_items > 0) {
-                pageInfo.textContent = `Страница ${page} из ${total_pages}`;
-                totalPageInfo.textContent = ` на странице ${page_size} изображений, из ${total_items} всего.`
-            } else {
-                let [page, page_size] = getPageParams();
-                pageInfo.textContent = `Страница ${page} из ...`;
-                totalPageInfo.textContent = `на странице ${page_size} изображений, из ...`
-            }
-            goToPage(page, page_size)
-            displayFiles(page, page_size)
-        })
+        } else {
+            total_pages = 1;
+        };
+        goToPage(new_page, new_page_size)
+        return [data, new_page, new_page_size];
+    }
+
+
+    async function setPageInfo(page, page_size) {
+        console.log('EEEEEEE page', page);
+        console.log('FFFFFFF page_size', page_size);
+        let [data, new_page, new_page_size] = await validateData(page, page_size);
+        let total_items = data.total_items;
+        let total_pages = data.total_pages;
+        if (total_items > 0) {
+            pageInfo.textContent = `Страница ${new_page} из ${total_pages}`;
+            totalPageInfo.textContent = ` на странице ${new_page_size} изображений, из ${total_items} всего.`
+        } else {
+            pageInfo.textContent = `Страница ${new_page} из ...`;
+            totalPageInfo.textContent = `на странице ${new_page_size} изображений, из ...`
+        }
+        return [data, new_page, new_page_size]
     }
 
     async function displayFiles(page, page_size){
-        const data = await fetchData(page, page_size);
+        console.log('CCCCCCC page', page);
+        console.log('DDDDDDD page_size', page_size);
+        let [data, new_page, new_page_size] = await setPageInfo(page, page_size);
         const images = data.items;
         if (images.length !== 0) {
             prompt.style.display = 'none';
@@ -103,10 +137,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             filesContainer.appendChild(list);
             fileListWrapper.appendChild(filesContainer);
+            fileListWrapper.appendChild(paginationControls);
+            paginationControls.style.display = 'flex';
         }
-
         else{
             filesContainer.style.display = 'none';
+            paginationControls.style.display = 'none';
             prompt.style.display = 'flex';
         }
     }
@@ -121,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert("Failed to delete file");
                 return;
             }
-            const params = new URLSearchParams(window.location.search);
+//            const params = new URLSearchParams(window.location.search);
             let [page, page_size] = getPageParams()
             displayFiles(page, page_size);
             }
@@ -156,20 +192,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const updateTabStyles = (isImagesPage) => {
         let [page, page_size] = getPageParams();
+        console.log('AAAAAAA page', page);
+        console.log('BBBBBBB page_size', page_size);
         selectPageSize.value = page_size;
-        goToPage(page, page_size);
         if (isImagesPage) {
             uploadTab.classList.remove('upload__tab--active');
             imagesTab.classList.add('upload__tab--active');
             uploadForm.style.display = 'none';
             filesWrapper.style.display = 'flex';
-            setPageInfo(page, page_size)
+            displayFiles(page, page_size)
         } else {
             imagesTab.classList.remove('upload__tab--active');
             uploadTab.classList.add('upload__tab--active');
             uploadForm.style.display = 'flex';
             filesWrapper.style.display = 'none';
-            setPageInfo(page, page_size)
+            displayFiles(page, page_size)
         }
     };
 
@@ -180,25 +217,31 @@ document.addEventListener('DOMContentLoaded', () => {
         updateTabStyles(false);
     })
     selectPageSize.addEventListener('change', function() {
-        let [page, page_size] = getPageParams()
-        newPageSize = this.value
-        goToPage(page, newPageSize)
-        setPageInfo(page, newPageSize)
+        let [page, page_size] = getPageParams();
+        console.log('page', page);
+        console.log(typeof(page));
+        console.log('page_size', page_size);
+        console.log(typeof(page_size));
+//        goToPage(page, page_size);
+        newPageSize = this.value;
+        console.log('newPageSize', newPageSize);
+        displayFiles(page, newPageSize);
     });
 
     nextButton.addEventListener('click', () => {
         let [page, page_size] = getPageParams();
         const nextPage = Number(page) + 1;
-        setPageInfo(nextPage, page_size);
+        displayFiles(nextPage, page_size);
     });
 
     prevButton.addEventListener('click', () => {
         let [page, page_size] = getPageParams();
+
         let prevPage = Number(page) - 1;
         if (prevPage <= 0) {
-            prevPage = Number(page) + 1
+            prevPage = Number(prevPage) + 1
         }
-        setPageInfo(prevPage, page_size);
+        displayFiles(prevPage, page_size);
     });
 
     if (copyButton && currentUploadInput) {

@@ -42,7 +42,6 @@ body {
     border: none;
     border-radius: 7px;
 }
-*
 
 /* hero__img */
 .hero {
@@ -64,7 +63,6 @@ body {
     height: 559px;
     object-fit: cover;
 }
-*/
 
 /* Upload */
 .upload__intro {
@@ -146,7 +144,7 @@ body {
     margin-top: 50px;
 }
 
-/* upload-button */
+/* Upload-button */
 .upload__button {
     padding-top: 30px;
     padding-bottom: 50px;
@@ -165,7 +163,7 @@ body {
     border: none;
 }
 
-/* upload-current */
+/* Upload-current */
 .upload__container {
     display: flex;
     flex-direction: column;
@@ -186,7 +184,7 @@ body {
     text-align: left;
 }
 
-/* input + button */
+/* Input + Button */
 .upload__label {
     display: flex;
     align-items: center;
@@ -226,13 +224,12 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    margin-bottom: 50px;
 }
 
 /* Page-size-control */
 .page-size-control {
     display: flex;
-/*    border: 1px solid rgb(105, 141, 250);
-    border-radius: 20px;*/
     width: 280px;
     position: absolute;
     top: 50px;
@@ -259,11 +256,9 @@ body {
     text-align: center;
     width: 35px;
     height: 35px;
-/*    padding: 5px 5px;*/
     border: 1px solid rgb(105, 141, 250);
-    border-radius: 20px;
+    border-radius: 12px;
     background-color: white;
-/*    color: #333;*/
     cursor: pointer;
 }
 
@@ -278,9 +273,6 @@ body {
 /* Стилизация опций внутри */
 #page-size option {
     appearance: none;
-/*    display: flex;
-    align-items: center;
-    justify-content: space-between;*/
     border: 1px solid rgb(105, 141, 250);
     border-radius: 20px;
     padding: 10px;
@@ -288,7 +280,7 @@ body {
     color: #333;
     font-family: Arial, sans-serif;
     font-size: 16px;
-    padding: 10px; /* Эффект ограничен */
+    padding: 10px;
 }
 
 /* Стилизация выбранного элемента в выпадающем списке */
@@ -299,9 +291,9 @@ body {
 
 /* Container for the entire table */
 .file-list-container {
-    display: inline-block
-    max-width: 1800px;
-    width: 1200px;
+    display: block;
+    max-width: 1200px;
+    width: 1000px;
     margin: 0 auto;
     padding: 20px;
     border-radius: 8px;
@@ -323,11 +315,16 @@ body {
 .file-list-item:last-child {
     border-bottom: none;
 }
+
 /* Pagination controls */
 .pagination-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 16px;
     color: #333;
 }
+
 /* List header */
 .file-list-header {
     color: #8a96b1;
@@ -353,20 +350,10 @@ padding-left: 20px;
 padding-right: 10px;
 }
 
-/*
-.file-col-url {
-}
-
-.file-col-delete {
-}
-*/
-
 /* File icon */
 .file-icon {
     margin-right: 15px;
     max-height: 120px;
-/*    color: #0060ff;
-    font-size: 20px;*/
 }
 
 .delete-img {
@@ -407,6 +394,33 @@ padding-right: 10px;
     /* Make the icon semi-transparent for user feedback */
 }
 
-.file-list-container {
-    display: none;
+/* Pagination controls */
+#prev-btn,
+#next-btn {
+    display: inline-block;
+    text-align: center;
+    cursor: pointer;
+    color: rgb(255, 255, 255);
+    width: 150px;
+    height: 45px;
+    border-radius: 7px;
+    background-color: rgb(0, 96, 255);
+    margin: 10px 20px;
+    padding-top: 2px;
+    border: none;
+}
+
+#page-info,
+#total-pages {
+    justify-content: center;
+    align-items: center;
+}
+
+#prev-btn:disabled,
+#next-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: #ccc;
+    color: #666;
+    pointer-events: none;
 }
