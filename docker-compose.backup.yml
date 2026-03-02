@@ -11,13 +11,10 @@ services:
     env_file:
       - .env
     environment:
-#      - BACKUP_NAME=daily-backup-%Y%m%d-%H%M%S.sql.gz
       - POSTGRES_EXTRA_OPTS=-Z5 --schema=public --blobs
       - SCHEDULE=@daily
       - BACKUP_ON_START=TRUE
       - BACKUP_KEEP_DAYS=7
-#      - DEBUG=TRUE
-#      - HEALTHCHECK_PORT=8080
       - TZ=Europe/Samara
       - TELEGRAM_BOT_TOKEN=${TG_TOKEN}
       - TELEGRAM_CHAT_ID=${TG_CHAT_ID}
